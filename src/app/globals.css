@@ -1,26 +1,223 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fafaf6;
+  --surface: #ffffff;
+  --surface-muted: #f2f2ec;
+  --ink: #141414;
+  --ink-soft: #4a4a48;
+  --dot-color: rgba(20, 20, 20, 0.08);
+
+  /* 3 Splatoon-inspired ink gradients */
+  --grad-ink-pink: linear-gradient(135deg, #f02d7d 0%, #7b2cbf 100%);
+  --grad-ink-turf: linear-gradient(135deg, #c8ff00 0%, #00c2ff 100%);
+  --grad-ink-squid: linear-gradient(135deg, #f7f738 0%, #ff7a18 100%);
+}
+
+html.dark {
+  --bg: #121214;
+  --surface: #1b1b20;
+  --surface-muted: #25252c;
+  --ink: #f5f5f0;
+  --ink-soft: #bdbdb6;
+  --dot-color: rgba(245, 245, 240, 0.08);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-fredoka);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+
+/* Discreet pink Splatoon-style scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #f02d7d;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #d81b68;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #f02d7d transparent;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-fredoka), system-ui, sans-serif;
+}
+
+/* Monochrome hand-drawn PNGs invert cleanly in dark mode.
+   Blend modes also make opaque white backgrounds vanish on both themes. */
+.sketch-art {
+  user-select: none;
+  mix-blend-mode: multiply;
+}
+
+html.dark .sketch-art {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+/* Always dark ink (e.g. on bright lime/cyan gradient buttons) */
+.sketch-art-dark {
+  user-select: none;
+  mix-blend-mode: multiply;
+}
+
+/* Always white ink (e.g. on pink/purple gradient buttons) */
+.sketch-art-white {
+  user-select: none;
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+@keyframes ink-pop {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ink-pop {
+  animation: ink-pop 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Battle Dojo style sponge wipe transition for Light / Dark Ink toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+@keyframes sponge-wipe-clean {
+  0% {
+    clip-path: polygon(-18% 0%, 0% 0%, -5% 25%, 0% 50%, -5% 75%, 0% 100%, -18% 100%);
+  }
+  100% {
+    clip-path: polygon(-18% 0%, 118% 0%, 113% 25%, 118% 50%, 113% 75%, 118% 100%, -18% 100%);
+  }
+}
+
+@keyframes sponge-wipe-ink {
+  0% {
+    clip-path: polygon(100% 0%, 118% 0%, 118% 100%, 100% 100%, 105% 75%, 100% 50%, 105% 25%);
+  }
+  100% {
+    clip-path: polygon(-18% 0%, 118% 0%, 118% 100%, -18% 100%, -13% 75%, -18% 50%, -13% 25%);
+  }
+}
+
+html[data-theme-wipe="clean"]::view-transition-new(root) {
+  animation: sponge-wipe-clean 520ms cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+}
+
+html[data-theme-wipe="ink"]::view-transition-new(root) {
+  animation: sponge-wipe-ink 520ms cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+}
+
+/* Bold cartoon / Miiverse rounded rectangle boxes */
+.miiverse-box {
+  background-color: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.miiverse-box-flat {
+  background-color: var(--surface-muted);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+}
+
+/* Tactile cartoon button */
+.miiverse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--ink);
+  font-weight: 700;
+  transition: transform 110ms ease, box-shadow 110ms ease;
+  cursor: pointer;
+}
+
+.miiverse-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.miiverse-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.miiverse-btn-primary {
+  background: var(--grad-ink-pink);
+  color: #ffffff;
+}
+
+.miiverse-btn-turf {
+  background: var(--grad-ink-turf);
+  color: #141414;
+}
+
+.miiverse-btn-neutral {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+.ink-pill-turf {
+  background: var(--grad-ink-turf);
+  color: #141414;
+  border: 2.5px solid var(--ink);
+  border-radius: 9999px;
+}
+
+.ink-pill-squid {
+  background: var(--grad-ink-squid);
+  color: #141414;
+  border: 2.5px solid var(--ink);
+  border-radius: 9999px;
 }
